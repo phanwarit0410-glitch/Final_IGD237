@@ -34,6 +34,11 @@ public class BreakfastShopUI : MonoBehaviour
     private Bowl prepBowl;
     private Image heldFood;
     private Button trash;
+    private Button undo;
+    private TMP_Text extraFoodWarning;
+    private int lastUndoOrder = -1;
+    private int checklistVersion = -1;
+    private RecipeData checklistRecipe;
     private RecipeData shownRecipe;
 
     private void Awake()
@@ -82,6 +87,13 @@ public class BreakfastShopUI : MonoBehaviour
         Hotspot("Clear plate", 848, 886, 340, 64).onClick.AddListener(clearPlate.onClick.Invoke);
         Hotspot("Pause", 1567, 36, 180, 55).onClick.AddListener(pause.onClick.Invoke);
         AddTrashButton();
+        if (BreakfastProgress.Current.Owns(BreakfastUpgrade.UndoIngredient))
+            AddUndoButton();
+        if (BreakfastProgress.Current.Owns(BreakfastUpgrade.OrderChecklist))
+        {
+            extraFoodWarning = Label("Checklist warning", 1411, 446, 330, 34, 24);
+            extraFoodWarning.color = new Color(0.58f, 0.14f, 0.10f);
+        }
         heldFood = Icon("Held ingredient or dish", 0, 0, 142, 142);
         prepBowl = (Bowl)foodTargets[4];
         for (int i = 0; i < plateIcons.Length; i++)
@@ -114,6 +126,8 @@ public class BreakfastShopUI : MonoBehaviour
         }
         timer.SetText("{0}s", orders.SecondsRemaining);
         UpdateOrder();
+        UpdateChecklist();
+        if (undo != null) undo.interactable = CanUndo();
         UpdateHeldFood();
         UpdatePlate();
         trash.interactable = hand.HeldIngredient != null && Time.timeScale > 0f;
@@ -147,12 +161,68 @@ public class BreakfastShopUI : MonoBehaviour
         }
     }
 
+    private static Sprite GetPlatedArt(RecipeData recipe)
+    {
+        if (recipe == null) return null;
+        if (BreakfastProgress.Current.BluePlateEquipped && recipe.bluePlatedIcon != null)
+            return recipe.bluePlatedIcon;
+        return recipe.platedIcon;
+    }
+
+    private void UpdateChecklist()
+    {
+        if (extraFoodWarning == null) return;
+        RecipeData recipe = orders.OrderedRecipe;
+        if (checklistRecipe == recipe && checklistVersion == prepBowl.ContentsVersion) return;
+
+        checklistRecipe = recipe;
+        checklistVersion = prepBowl.ContentsVersion;
+        if (recipe == null)
+        {
+            extraFoodWarning.text = "";
+            return;
+        }
+
+        for (int i = 0; i < ingredientAmounts.Length && i < recipe.ingredients.Count; i++)
+        {
+            RecipeIngredient item = recipe.ingredients[i];
+            prepBowl.Contents.TryGetValue(item.ingredient, out int count);
+            ingredientAmounts[i].text = $"×{item.amount}" + (count == item.amount ? "  OK" : "");
+            ingredientAmounts[i].color = count == item.amount ? new Color(0.22f, 0.39f, 0.13f) : Ink;
+        }
+
+        extraFoodWarning.text = RecipeValidator.Validate(prepBowl.Contents, recipe).extra.Count > 0
+            ? "EXTRA FOOD ON THE PLATE" : "";
+    }
+
+    private bool CanUndo() =>
+        orders.IsWaitingForFood && lastUndoOrder != orders.OrderVersion &&
+        prepBowl.HasPlacedIngredients && hand.HeldBowl == null;
+
+    private void AddUndoButton()
+    {
+        const float x = 1390f;
+        const float y = 886f;
+        PaintRectangle("Undo shadow", x + 3f, y + 5f, 325, 64, Ink);
+        Image background = PaintRectangle("Undo Ingredient", x, y, 325, 64, new Color(1f, 0.9f, 0.7f));
+        background.raycastTarget = true;
+        undo = background.gameObject.AddComponent<Button>();
+        undo.targetGraphic = background;
+        undo.interactable = false;
+        Label("Undo label", x, y, 310, 50, 29).text = "UNDO LAST INGREDIENT";
+        undo.onClick.AddListener(() =>
+        {
+            if (CanUndo() && prepBowl.TryUndoLastIngredient())
+                lastUndoOrder = orders.OrderVersion;
+        });
+    }
+
     private void UpdatePlate()
     {
         bool carrying = hand.HeldBowl == prepBowl && heldFood.enabled;
         Vector2 center = carrying ? heldFood.rectTransform.anchoredPosition : new Vector2(848f, -718f);
         float scale = carrying ? 0.5f : 1f;
-        bool showsPlatedArt = carrying && prepBowl.CompletedRecipe != null && prepBowl.CompletedRecipe.platedIcon != null;
+        bool showsPlatedArt = carrying && GetPlatedArt(prepBowl.CompletedRecipe) != null;
         int count = showsPlatedArt ? 0 : Mathf.Min(prepBowl.Contents.Count, plateIcons.Length);
         int index = 0;
 
@@ -191,7 +261,7 @@ public class BreakfastShopUI : MonoBehaviour
         Sprite sprite = hand.HeldIngredient != null ? hand.HeldIngredient.icon : null;
         bool carrying = hand.HeldBowl != null;
         RecipeData recipe = carrying ? hand.HeldBowl.CompletedRecipe : null;
-        Sprite plated = recipe != null ? recipe.platedIcon : null;
+        Sprite plated = GetPlatedArt(recipe);
         if (carrying)
             sprite = plated != null ? plated : hand.PlateIcon;
 
@@ -200,6 +270,8 @@ public class BreakfastShopUI : MonoBehaviour
         if (!heldFood.enabled) return;
 
         heldFood.sprite = sprite;
+        heldFood.color = carrying && plated == null && BreakfastProgress.Current.BluePlateEquipped
+            ? new Color(0.59f, 0.79f, 1f) : Color.white;
         float size = plated != null ? 305f : carrying ? 220f : 142f;
         heldFood.rectTransform.sizeDelta = Vector2.one * size;
         Vector2 pointerPosition = pointer.position.ReadValue();

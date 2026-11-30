@@ -15,6 +15,7 @@ MonoBehaviour:
   id: GardenEgg
   displayName: Garden Egg
   icon: {fileID: 4646649027328027380, guid: 094e21eb177287648879318304fbbe30, type: 3}
+  bluePlatedIcon: {fileID: 42150541101, guid: 43116d98dc8e6bea937fa4b3b71befe3, type: 3}
   platedIcon: {fileID: 42150541001, guid: 2428347c7b83039a29c7b9e2db6928e7, type: 3}
   ingredients:
   - ingredient: {fileID: 11400000, guid: 7ef883983d9f38e45bddbc9e1d5a2a01, type: 2}

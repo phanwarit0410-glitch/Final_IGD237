@@ -14,10 +14,14 @@ public class GameResultUI : MonoBehaviour
     [SerializeField] private TMP_Text finalMoneyText;
     [SerializeField] private TMP_Text successfulOrdersText;
 
+    private UpgradeShopUI shop;
+    private bool awarded;
+
     private void Awake()
     {
         if (resultPanel != null)
         {
+            shop = UpgradeShopUI.Create(resultPanel, finalScoreText.font);
             resultPanel.SetActive(false);
         }
     }
@@ -31,6 +35,14 @@ public class GameResultUI : MonoBehaviour
         }
 
         ScoreManager score = ScoreManager.Instance;
+
+        if (!awarded)
+        {
+            awarded = true;
+            BreakfastProgress.Current.EarnRound(score.TotalMoney, score.CurrentScore);
+            BreakfastProgress.Current.Save();
+        }
+        shop.RefreshWallet();
 
         finalScoreText.text = "FINAL SCORE: " + score.CurrentScore;
         finalMoneyText.text = "TOTAL MONEY: " + score.TotalMoney;

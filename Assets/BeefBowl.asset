@@ -15,6 +15,7 @@ MonoBehaviour:
   id: BeefBowl
   displayName: BeefBowl
   icon: {fileID: 6998326874662246324, guid: c030c638a3f124a4483271f0f0b2e5c8, type: 3}
+  bluePlatedIcon: {fileID: 42150541103, guid: 43116d98dc8e6bea937fa4b3b71befe3, type: 3}
   platedIcon: {fileID: 42150541003, guid: 2428347c7b83039a29c7b9e2db6928e7, type: 3}
   ingredients:
   - ingredient: {fileID: 11400000, guid: d02f7457fa28fc243b5260cac6454cbc, type: 2}

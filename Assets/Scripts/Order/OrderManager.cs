@@ -23,6 +23,7 @@ public class OrderManager : MonoBehaviour, IOrderReceiver
     private CustomerUI customerView;
 
     private RectTransform customerStage;
+    public int OrderVersion { get; private set; }
     public int OrderNumber => Mathf.Min(attempts + 1, ordersPerRound);
     public int OrdersPerRound => ordersPerRound;
     public int SecondsRemaining => Mathf.Max(0, Mathf.CeilToInt(remaining));
@@ -115,6 +116,7 @@ public class OrderManager : MonoBehaviour, IOrderReceiver
     private void TakeOrder(RecipeData recipe, string customerName)
     {
         OrderStatus = null;
+        OrderVersion++;
         OrderedRecipe = recipe;
         var ingredients = new List<string>();
         foreach (var item in recipe.ingredients)
