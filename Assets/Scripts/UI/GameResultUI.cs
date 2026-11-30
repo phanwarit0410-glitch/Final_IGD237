@@ -1,7 +1,6 @@
 
 using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class GameResultUI : MonoBehaviour
 {
@@ -13,7 +12,7 @@ public class GameResultUI : MonoBehaviour
     [SerializeField] private TMP_Text finalMoneyText;
     [SerializeField] private TMP_Text successfulOrdersText;
 
-    private void Start()
+    private void Awake()
     {
         if (resultPanel != null)
         {
@@ -41,13 +40,11 @@ public class GameResultUI : MonoBehaviour
 
     public void RestartGame()
     {
-        Time.timeScale = 1f;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        GameManager.LoadScene("Gameplay");
     }
 
     public void ReturnToMainMenu()
     {
-        Time.timeScale = 1f;
-        SceneManager.LoadScene("MainMenu");
+        GameManager.LoadScene("MainMenu");
     }
 }

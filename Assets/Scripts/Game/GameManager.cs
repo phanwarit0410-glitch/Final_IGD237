@@ -11,30 +11,37 @@ public class GameManager : MonoBehaviour
         if (Instance == null)
         {
             Instance = this;
-            DontDestroyOnLoad(gameObject);
         }
-        else
+        else if (Instance != this)
         {
             Destroy(gameObject);
         }
     }
 
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+    }
+
     public void StartGame()
     {
-        Time.timeScale = 1f;
-        SceneManager.LoadScene("Gameplay");
+        LoadScene("Gameplay");
     }
 
     public void ReturnToMainMenu()
     {
-        Time.timeScale = 1f;
-        SceneManager.LoadScene("MainMenu");
+        LoadScene("MainMenu");
     }
 
     public void RestartGame()
     {
+        LoadScene("Gameplay");
+    }
+
+    public static void LoadScene(string scene)
+    {
         Time.timeScale = 1f;
-        SceneManager.LoadScene("Gameplay");
+        SceneManager.LoadScene(scene);
     }
 
     public void PauseGame()

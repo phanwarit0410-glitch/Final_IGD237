@@ -49,15 +49,18 @@ public class Bowl : MonoBehaviour, IPointerClickHandler
     /// <summary>ตรวจเทียบกับสูตรที่ระบุ (ใช้แสดง UI ว่าขาดอะไร)</summary>
     public ValidationResult CheckAgainst(RecipeData recipe) => RecipeValidator.Validate(contents, recipe);
 
-    // แตะชาม: ถ้าถือวัตถุดิบอยู่ -> ใส่ลงชาม / ถ้ามือว่างและชามเสร็จ -> ยกชามไปเสิร์ฟ
+    // แตะชาม: ถ้าถือวัตถุดิบอยู่ -> ใส่ลงชาม / ถ้ามือว่างและชามมีวัตถุดิบ -> ยกชามไปเสิร์ฟ
     public void OnPointerClick(PointerEventData eventData)
     {
+        if (Time.timeScale <= 0f) return;
+
         if (hand.HeldIngredient != null)
         {
+            if (State == BowlState.Complete) return;
             Add(hand.HeldIngredient);
             hand.ClearHeld();
         }
-        else if (State == BowlState.Complete && hand.HeldBowl == null)
+        else if (State != BowlState.Empty && hand.HeldBowl == null)
         {
             hand.PickBowl(this);
         }

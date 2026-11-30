@@ -9,18 +9,17 @@ public class ServingSystem : MonoBehaviour
     /// <summary>เรียกจากตัวลูกค้า/โต๊ะ ตอนผู้เล่นแตะ (ดู ServeTarget)</summary>
     public bool TryServe(IOrderReceiver customer)
     {
-        if (hand.HeldBowl == null || customer == null || !customer.IsWaitingForFood) return false;
+        if (Time.timeScale <= 0f || hand.HeldBowl == null || customer == null || !customer.IsWaitingForFood) return false;
 
         Bowl bowl = hand.HeldBowl;
         RecipeData served = bowl.CompletedRecipe;
         bool correct = served != null && served == customer.OrderedRecipe;
         int money = correct ? served.price : -wrongOrderPenalty;
 
-        customer.OnServed(correct, served, money);
-        GameEvents.FoodServed(correct, served, money);
-
         bowl.Clear();
         hand.ClearHeld();
+        GameEvents.FoodServed(correct, served, money);
+        customer.OnServed(correct, served, money);
         return true;
     }
 }

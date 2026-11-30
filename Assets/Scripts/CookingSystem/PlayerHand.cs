@@ -1,9 +1,12 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 /// <summary>สิ่งที่ผู้เล่นถืออยู่ ณ ตอนนี้: วัตถุดิบ 1 ชิ้น หรือ ชามที่ทำเสร็จ</summary>
 public class PlayerHand : MonoBehaviour
 {
     [SerializeField] private SpriteRenderer heldIcon; // ไอคอนลอยตามมือ/เมาส์ (ไม่ใส่ก็ได้)
+
+    [SerializeField] private Sprite plateIcon;
 
     public IngredientData HeldIngredient { get; private set; }
     public Bowl HeldBowl { get; private set; }
@@ -11,7 +14,7 @@ public class PlayerHand : MonoBehaviour
 
     public bool PickIngredient(IngredientData ingredient)
     {
-        if (!IsEmpty) return false;           // มือไม่ว่าง
+        if (!IsEmpty || ingredient == null) return false;
         HeldIngredient = ingredient;
         ShowIcon(ingredient.icon);
         GameEvents.IngredientPicked(ingredient);
@@ -22,7 +25,7 @@ public class PlayerHand : MonoBehaviour
     {
         if (!IsEmpty) return false;
         HeldBowl = bowl;
-        ShowIcon(bowl.CompletedRecipe != null ? bowl.CompletedRecipe.icon : null);
+        ShowIcon(bowl.CompletedRecipe != null ? bowl.CompletedRecipe.icon : plateIcon);
         return true;
     }
 
@@ -43,9 +46,9 @@ public class PlayerHand : MonoBehaviour
     private void Update()
     {
         // ให้ไอคอนลอยตามเมาส์/นิ้ว
-        if (heldIcon != null && heldIcon.enabled && Camera.main != null)
+        if (heldIcon != null && heldIcon.enabled && Camera.main != null && Pointer.current != null)
         {
-            Vector3 p = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+            Vector3 p = Camera.main.ScreenToWorldPoint(Pointer.current.position.ReadValue());
             p.z = 0;
             heldIcon.transform.position = p;
         }

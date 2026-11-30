@@ -11,7 +11,7 @@ public class IngredientStation : MonoBehaviour, IPointerClickHandler
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        if (stock == 0) return;
+        if (Time.timeScale <= 0f || stock == 0) return;
         if (hand.PickIngredient(ingredient) && stock > 0) stock--;
     }
 }

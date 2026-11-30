@@ -8,7 +8,6 @@ public class ScoreManager : MonoBehaviour
     [Header("Score Settings")]
     [SerializeField] private int correctOrderPoints = 100;
     [SerializeField] private int wrongOrderPenalty = 20;
-    [SerializeField] private int rewardPerCorrectOrder = 50;
 
     public int CurrentScore { get; private set; }
     public int TotalMoney { get; private set; }
@@ -28,19 +27,20 @@ public class ScoreManager : MonoBehaviour
         Instance = this;
     }
 
-    public void AddCorrectOrder()
+    private void AddCorrectOrder(int payment)
     {
         CurrentScore += correctOrderPoints;
-        TotalMoney += rewardPerCorrectOrder;
+        TotalMoney += Mathf.Max(0, payment);
         CorrectOrders++;
 
         OnScoreChanged?.Invoke();
         Debug.Log("Correct Order! Score: " + CurrentScore);
     }
 
-    public void AddWrongOrder()
+    private void AddWrongOrder(int payment)
     {
         CurrentScore = Mathf.Max(0, CurrentScore - wrongOrderPenalty);
+        TotalMoney = Mathf.Max(0, TotalMoney + Mathf.Min(0, payment));
         WrongOrders++;
 
         OnScoreChanged?.Invoke();
@@ -71,11 +71,11 @@ public class ScoreManager : MonoBehaviour
     {
         if (correct)
         {
-            AddCorrectOrder();
+            AddCorrectOrder(money);
         }
         else
         {
-            AddWrongOrder();
+            AddWrongOrder(money);
         }
     }
 
