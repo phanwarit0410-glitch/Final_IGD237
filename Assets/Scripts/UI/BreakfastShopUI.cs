@@ -29,6 +29,9 @@ public class BreakfastShopUI : MonoBehaviour
     private TMP_Text title;
     private readonly Image[] ingredientIcons = new Image[4];
     private readonly TMP_Text[] ingredientAmounts = new TMP_Text[4];
+    private readonly Image[] plateIcons = new Image[4];
+    private readonly TMP_Text[] plateAmounts = new TMP_Text[4];
+    private Bowl prepBowl;
     private Image heldFood;
     private Button trash;
     private RecipeData shownRecipe;
@@ -79,6 +82,13 @@ public class BreakfastShopUI : MonoBehaviour
         Hotspot("Clear plate", 848, 886, 340, 64).onClick.AddListener(clearPlate.onClick.Invoke);
         Hotspot("Pause", 1567, 36, 180, 55).onClick.AddListener(pause.onClick.Invoke);
         AddTrashButton();
+        prepBowl = (Bowl)foodTargets[4];
+        for (int i = 0; i < plateIcons.Length; i++)
+        {
+            plateIcons[i] = Icon("Placed ingredient", 848, 710, 90, 90);
+            plateAmounts[i] = Label("Placed quantity", 848, 710, 66, 35, 24);
+            plateAmounts[i].enabled = false;
+        }
 
         heldFood = Icon("Held ingredient or dish", 0, 0, 142, 142);
         orders.SetCustomerStage(stage);
@@ -104,6 +114,7 @@ public class BreakfastShopUI : MonoBehaviour
         }
         timer.SetText("{0}s", orders.SecondsRemaining);
         UpdateOrder();
+        UpdatePlate();
         UpdateHeldFood();
         trash.interactable = hand.HeldIngredient != null && Time.timeScale > 0f;
     }
@@ -136,6 +147,41 @@ public class BreakfastShopUI : MonoBehaviour
         }
     }
 
+    private void UpdatePlate()
+    {
+        bool plateOnCounter = hand.HeldBowl != prepBowl;
+        int count = plateOnCounter ? prepBowl.Contents.Count : 0;
+        int index = 0;
+        if (plateOnCounter)
+        {
+            foreach (var item in prepBowl.Contents)
+            {
+                if (index == plateIcons.Length) break;
+
+                float x = 848f + (index - (count - 1) * 0.5f) * 89f;
+                float y = index % 2 == 0 ? -708f : -728f;
+                Image icon = plateIcons[index];
+                icon.rectTransform.anchoredPosition = new Vector2(x, y);
+                icon.sprite = item.Key.icon;
+                icon.enabled = true;
+
+                TMP_Text amount = plateAmounts[index];
+                amount.rectTransform.anchoredPosition = new Vector2(x + 28f, y - 33f);
+                amount.enabled = item.Value > 1;
+                if (amount.enabled)
+                    amount.SetText("×{0}", item.Value);
+
+                index++;
+            }
+        }
+
+        for (; index < plateIcons.Length; index++)
+        {
+            plateIcons[index].enabled = false;
+            plateAmounts[index].enabled = false;
+        }
+    }
+
     private void UpdateHeldFood()
     {
         Sprite sprite = hand.HeldIngredient != null ? hand.HeldIngredient.icon : null;
@@ -164,10 +210,10 @@ public class BreakfastShopUI : MonoBehaviour
 
     private void AddTrashButton()
     {
-        const float x = 1390f;
-        const float y = 886f;
-        const float width = 242f;
-        const float height = 64f;
+        const float x = 610f;
+        const float y = 875f;
+        const float width = 82f;
+        const float height = 76f;
         var cream = new Color(1f, 0.9f, 0.7f);
 
         PaintRectangle("Trash shadow", x + 3f, y + 5f, width, height, Ink);
@@ -191,12 +237,11 @@ public class BreakfastShopUI : MonoBehaviour
         });
         trash.interactable = false;
 
-        PaintRectangle("Trash handle", x - 61f, y - 17f, 13f, 7f, Ink);
-        PaintRectangle("Trash lid", x - 61f, y - 10f, 37f, 7f, Ink);
-        PaintRectangle("Trash bin", x - 61f, y + 8f, 28f, 27f, Ink);
-        PaintRectangle("Trash groove", x - 66f, y + 7f, 3f, 16f, cream);
-        PaintRectangle("Trash groove", x - 56f, y + 7f, 3f, 16f, cream);
-        Label("Trash label", x + 23f, y, 132f, 52f, 32f).text = "TRASH";
+        PaintRectangle("Trash handle", x, y - 17f, 13f, 7f, Ink);
+        PaintRectangle("Trash lid", x, y - 10f, 37f, 7f, Ink);
+        PaintRectangle("Trash bin", x, y + 8f, 28f, 27f, Ink);
+        PaintRectangle("Trash groove", x - 5f, y + 7f, 3f, 16f, cream);
+        PaintRectangle("Trash groove", x + 5f, y + 7f, 3f, 16f, cream);
     }
 
     private Image PaintRectangle(string objectName, float x, float y, float width, float height, Color color)
