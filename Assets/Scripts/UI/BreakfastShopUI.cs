@@ -30,6 +30,7 @@ public class BreakfastShopUI : MonoBehaviour
     private readonly Image[] ingredientIcons = new Image[4];
     private readonly TMP_Text[] ingredientAmounts = new TMP_Text[4];
     private Image heldFood;
+    private Button trash;
     private RecipeData shownRecipe;
 
     private void Awake()
@@ -77,6 +78,7 @@ public class BreakfastShopUI : MonoBehaviour
         AddFoodTarget(5, 1390, 718, 440, 220);
         Hotspot("Clear plate", 848, 886, 340, 64).onClick.AddListener(clearPlate.onClick.Invoke);
         Hotspot("Pause", 1567, 36, 180, 55).onClick.AddListener(pause.onClick.Invoke);
+        AddTrashButton();
 
         heldFood = Icon("Held ingredient or dish", 0, 0, 142, 142);
         orders.SetCustomerStage(stage);
@@ -103,6 +105,7 @@ public class BreakfastShopUI : MonoBehaviour
         timer.SetText("{0}s", orders.SecondsRemaining);
         UpdateOrder();
         UpdateHeldFood();
+        trash.interactable = hand.HeldIngredient != null && Time.timeScale > 0f;
     }
 
     private void FitStage()
@@ -157,6 +160,51 @@ public class BreakfastShopUI : MonoBehaviour
             var data = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left };
             ExecuteEvents.Execute(target.gameObject, data, ExecuteEvents.pointerClickHandler);
         });
+    }
+
+    private void AddTrashButton()
+    {
+        const float x = 1390f;
+        const float y = 886f;
+        const float width = 242f;
+        const float height = 64f;
+        var cream = new Color(1f, 0.9f, 0.7f);
+
+        PaintRectangle("Trash shadow", x + 3f, y + 5f, width, height, Ink);
+        Image background = PaintRectangle("Trash", x, y, width, height, cream);
+        background.raycastTarget = true;
+        var outline = background.gameObject.AddComponent<Outline>();
+        outline.effectColor = Ink;
+        outline.effectDistance = new Vector2(3f, 3f);
+
+        trash = background.gameObject.AddComponent<Button>();
+        trash.targetGraphic = background;
+        ColorBlock stateColors = trash.colors;
+        stateColors.highlightedColor = new Color(1f, 1f, 0.85f);
+        stateColors.pressedColor = new Color(0.83f, 0.73f, 0.56f);
+        stateColors.disabledColor = new Color(0.83f, 0.76f, 0.66f);
+        trash.colors = stateColors;
+        trash.onClick.AddListener(() =>
+        {
+            if (Time.timeScale > 0f && hand.HeldIngredient != null)
+                hand.ClearHeld();
+        });
+        trash.interactable = false;
+
+        PaintRectangle("Trash handle", x - 61f, y - 17f, 13f, 7f, Ink);
+        PaintRectangle("Trash lid", x - 61f, y - 10f, 37f, 7f, Ink);
+        PaintRectangle("Trash bin", x - 61f, y + 8f, 28f, 27f, Ink);
+        PaintRectangle("Trash groove", x - 66f, y + 7f, 3f, 16f, cream);
+        PaintRectangle("Trash groove", x - 56f, y + 7f, 3f, 16f, cream);
+        Label("Trash label", x + 23f, y, 132f, 52f, 32f).text = "TRASH";
+    }
+
+    private Image PaintRectangle(string objectName, float x, float y, float width, float height, Color color)
+    {
+        Image image = Icon(objectName, x, y, width, height);
+        image.color = color;
+        image.enabled = true;
+        return image;
     }
 
     private Button Hotspot(string objectName, float x, float y, float width, float height)
