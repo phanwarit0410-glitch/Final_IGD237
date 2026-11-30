@@ -133,6 +133,7 @@ GameObject:
   - component: {fileID: 1901400001}
   - component: {fileID: 1901400003}
   - component: {fileID: 1901400004}
+  - component: {fileID: 1901400005}
   m_Layer: 0
   m_Name: CookingManager
   m_TagString: Untagged
@@ -3253,6 +3254,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Bowl
   hand: {fileID: 135431424}
   recipeDatabase: {fileID: 11400000, guid: 78ca16eb783c6db4f9959956f0ac5e92, type: 2}
+  allowAddingAfterMatch: 1
 --- !u!61 &1024665408
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -4189,6 +4191,7 @@ GameObject:
   - component: {fileID: 1404914899}
   - component: {fileID: 1404914902}
   - component: {fileID: 1404914903}
+  - component: {fileID: 1901400006}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -4839,6 +4842,8 @@ MonoBehaviour:
   recipeDatabase: {fileID: 11400000, guid: 78ca16eb783c6db4f9959956f0ac5e92, type: 2}
   gameResult: {fileID: 269455879}
   orderText: {fileID: 207714794}
+  customers: {fileID: 1901400005}
+  customerAtlas: {fileID: 2800000, guid: e329432b5703a89a7723115b07008660, type: 3}
   ordersPerRound: 5
   roundSeconds: 120
 --- !u!114 &1901400002
@@ -4929,3 +4934,33 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &1901400005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 135431422}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7da81432e0e52a147b4683c8e7e6507f, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::CustomerManager
+  customerDatabase:
+  - {fileID: 11400000, guid: ac606ffa4a20dc146a813696c88175c5, type: 2}
+  - {fileID: 11400000, guid: bf06ea93d90fc94c3e937052e883b061, type: 2}
+  - {fileID: 11400000, guid: 2e17a6e5df42192593adeffb38378c83, type: 2}
+--- !u!114 &1901400006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1404914898}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13d0c2a4c246d3f604d41688b248ac9e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::BreakfastShopBackdrop
+  artwork: {fileID: 2800000, guid: f0150bdf042cdb1fdb3193c3bfdeb742, type: 3}
+  materialReference: {fileID: 1024665409}

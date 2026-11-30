@@ -12,6 +12,8 @@ public class Bowl : MonoBehaviour, IPointerClickHandler
     [SerializeField] private PlayerHand hand;
     [SerializeField] private RecipeDatabase recipeDatabase;
 
+    [SerializeField] private bool allowAddingAfterMatch;
+
     private readonly Dictionary<IngredientData, int> contents = new Dictionary<IngredientData, int>();
 
     public IReadOnlyDictionary<IngredientData, int> Contents => contents;
@@ -21,7 +23,8 @@ public class Bowl : MonoBehaviour, IPointerClickHandler
 
     public void Add(IngredientData ingredient)
     {
-        if (State == BowlState.Complete) return; // ชามเสร็จแล้ว ห้ามเติม
+        if (State == BowlState.Complete && !allowAddingAfterMatch) return;
+
         contents[ingredient] = contents.TryGetValue(ingredient, out int n) ? n + 1 : 1;
         GameEvents.IngredientAdded(ingredient);
         Refresh();
@@ -56,7 +59,7 @@ public class Bowl : MonoBehaviour, IPointerClickHandler
 
         if (hand.HeldIngredient != null)
         {
-            if (State == BowlState.Complete) return;
+            if (State == BowlState.Complete && !allowAddingAfterMatch) return;
             Add(hand.HeldIngredient);
             hand.ClearHeld();
         }
