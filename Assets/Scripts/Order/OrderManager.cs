@@ -22,6 +22,15 @@ public class OrderManager : MonoBehaviour, IOrderReceiver
     private Coroutine customerTurn;
     private CustomerUI customerView;
 
+    private RectTransform customerStage;
+    public int OrderNumber => Mathf.Min(attempts + 1, ordersPerRound);
+    public int OrdersPerRound => ordersPerRound;
+    public int SecondsRemaining => Mathf.Max(0, Mathf.CeilToInt(remaining));
+    public string OrderStatus { get; private set; }
+    public string CustomerName { get; private set; }
+
+    public void SetCustomerStage(RectTransform stage) => customerStage = stage;
+
     public RecipeData OrderedRecipe { get; private set; }
     public bool IsWaitingForFood => !finished && OrderedRecipe != null && Time.timeScale > 0f;
 
@@ -30,7 +39,7 @@ public class OrderManager : MonoBehaviour, IOrderReceiver
         if (recipeDatabase == null && gameResult == null) return;
         remaining = roundSeconds;
         if (customers != null)
-            customerView = CustomerUI.Create(orderText);
+            customerView = CustomerUI.Create(orderText, customerStage);
         QueueNextCustomer();
     }
 
@@ -83,18 +92,21 @@ public class OrderManager : MonoBehaviour, IOrderReceiver
 
     private IEnumerator WelcomeCustomer(CustomerData customer)
     {
+        CustomerName = customer.customerName;
+        OrderStatus = "COMING TO ORDER";
         SetOrderText($"ORDER {attempts + 1}/{ordersPerRound}\n{customer.customerName} is coming to the counter.");
         customerView.Show(customer, customerAtlas);
-        yield return customerView.Walk(-90f, 126f, 0.75f);
+        yield return customerView.Walk(true, 0.75f);
         customerTurn = null;
         TakeOrder(customer.preferredRecipe, customer.customerName);
     }
 
     private IEnumerator ReactAndLeave(bool correct)
     {
+        OrderStatus = correct ? "THANK YOU!" : "WRONG ORDER";
         SetOrderText(correct ? "Thanks for breakfast!" : "That was a different order.");
         yield return customerView.React(correct);
-        yield return customerView.Walk(126f, -90f, 0.55f);
+        yield return customerView.Walk(false, 0.55f);
         customerView.Hide();
         customerTurn = null;
         QueueNextCustomer();
@@ -102,6 +114,7 @@ public class OrderManager : MonoBehaviour, IOrderReceiver
 
     private void TakeOrder(RecipeData recipe, string customerName)
     {
+        OrderStatus = null;
         OrderedRecipe = recipe;
         var ingredients = new List<string>();
         foreach (var item in recipe.ingredients)

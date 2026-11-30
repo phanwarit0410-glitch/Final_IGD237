@@ -4192,6 +4192,7 @@ GameObject:
   - component: {fileID: 1404914902}
   - component: {fileID: 1404914903}
   - component: {fileID: 1901400006}
+  - component: {fileID: 1901400007}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -4964,3 +4965,31 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BreakfastShopBackdrop
   artwork: {fileID: 2800000, guid: f0150bdf042cdb1fdb3193c3bfdeb742, type: 3}
   materialReference: {fileID: 1024665409}
+--- !u!114 &1901400007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1404914898}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3c9b6720750aedd05b0b82d3d7213c13, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::BreakfastShopUI
+  shopArt: {fileID: 2800000, guid: 42ffc72f01d7720cc66dd99f2d11137f, type: 3}
+  orders: {fileID: 1901400001}
+  hand: {fileID: 135431424}
+  oldOrder: {fileID: 207714794}
+  oldScore: {fileID: 576874306}
+  oldMoney: {fileID: 490338462}
+  oldFeedback: {fileID: 167265987}
+  clearPlate: {fileID: 239283114}
+  pause: {fileID: 663376084}
+  foodTargets:
+  - {fileID: 1261760369}
+  - {fileID: 1289220023}
+  - {fileID: 866090418}
+  - {fileID: 560400701}
+  - {fileID: 1024665407}
+  - {fileID: 1901400002}

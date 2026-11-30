@@ -9,6 +9,7 @@ public class CustomerUI : MonoBehaviour
     [SerializeField] private TMP_Text customerName;
 
     private Sprite generatedPortrait;
+    private bool hasShopStage;
     private RectTransform Root => (RectTransform)transform;
 
     public void DisplayCustomer(CustomerData data)
@@ -18,11 +19,12 @@ public class CustomerUI : MonoBehaviour
         customerName.text = data.customerName;
     }
 
-    public static CustomerUI Create(TMP_Text orderText)
+    public static CustomerUI Create(TMP_Text orderText, RectTransform shopStage = null)
     {
         var root = new GameObject("Active Customer", typeof(RectTransform), typeof(CustomerUI));
         var view = root.GetComponent<CustomerUI>();
-        root.transform.SetParent(orderText.transform.parent, false);
+        view.hasShopStage = shopStage != null;
+        root.transform.SetParent(view.hasShopStage ? shopStage : orderText.transform.parent, false);
         view.Root.anchorMin = view.Root.anchorMax = new Vector2(0f, 1f);
         view.Root.sizeDelta = new Vector2(128f, 116f);
         view.Root.anchoredPosition = new Vector2(-90f, -122f);
@@ -30,7 +32,7 @@ public class CustomerUI : MonoBehaviour
         var portrait = new GameObject("Portrait", typeof(RectTransform), typeof(Image));
         portrait.transform.SetParent(root.transform, false);
         view.customerImage = portrait.GetComponent<Image>();
-        view.customerImage.rectTransform.sizeDelta = new Vector2(112f, 100f);
+        view.customerImage.rectTransform.sizeDelta = view.hasShopStage ? new Vector2(420f, 410f) : new Vector2(112f, 100f);
         view.customerImage.rectTransform.anchoredPosition = new Vector2(0f, 8f);
         view.customerImage.preserveAspect = true;
         view.customerImage.raycastTarget = false;
@@ -45,6 +47,7 @@ public class CustomerUI : MonoBehaviour
         text.rectTransform.sizeDelta = new Vector2(128f, 22f);
         text.rectTransform.anchoredPosition = new Vector2(0f, -48f);
         view.customerName = text;
+        if (view.hasShopStage) text.enabled = false;
         return view;
     }
 
@@ -65,16 +68,21 @@ public class CustomerUI : MonoBehaviour
         customerImage.color = Color.white;
     }
 
-    public IEnumerator Walk(float from, float to, float seconds)
+    public IEnumerator Walk(bool entering, float seconds)
     {
+        float entrance = hasShopStage ? -220f : -90f;
+        float counter = hasShopStage ? 570f : 126f;
+        float baseline = hasShopStage ? -278f : -122f;
+        float from = entering ? entrance : counter;
+        float to = entering ? counter : entrance;
         for (float elapsed = 0f; elapsed < seconds; elapsed += Time.deltaTime)
         {
             float progress = elapsed / seconds;
             Root.anchoredPosition = new Vector2(Mathf.Lerp(from, to, progress),
-                -122f + Mathf.Abs(Mathf.Sin(progress * Mathf.PI * 4f)) * 5f);
+                baseline + Mathf.Abs(Mathf.Sin(progress * Mathf.PI * 4f)) * 5f);
             yield return null;
         }
-        Root.anchoredPosition = new Vector2(to, -122f);
+        Root.anchoredPosition = new Vector2(to, baseline);
     }
 
     public IEnumerator React(bool correct)
