@@ -777,6 +777,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameResultUI
   resultPanel: {fileID: 1506606636}
+  shopPreviewRecipe: {fileID: 11400000, guid: b24846cbb4c638845b8f6cbc37492c4c, type: 2}
   finalScoreText: {fileID: 1815926199}
   finalMoneyText: {fileID: 699165752}
   successfulOrdersText: {fileID: 801840438}

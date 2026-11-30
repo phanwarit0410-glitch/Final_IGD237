@@ -6,6 +6,7 @@ public class GameResultUI : MonoBehaviour
 {
     [Header("Result Panel")]
     [SerializeField] private GameObject resultPanel;
+    [SerializeField] private RecipeData shopPreviewRecipe;
 
     [SerializeField] private GameObject[] gameplayObjects = System.Array.Empty<GameObject>();
 
@@ -21,7 +22,7 @@ public class GameResultUI : MonoBehaviour
     {
         if (resultPanel != null)
         {
-            shop = UpgradeShopUI.Create(resultPanel, finalScoreText.font);
+            shop = UpgradeShopUI.Create(resultPanel, finalScoreText.font, shopPreviewRecipe != null ? shopPreviewRecipe.bluePlatedIcon : null);
             resultPanel.SetActive(false);
         }
     }
@@ -44,9 +45,9 @@ public class GameResultUI : MonoBehaviour
         }
         shop.RefreshWallet();
 
-        finalScoreText.text = "FINAL SCORE: " + score.CurrentScore;
-        finalMoneyText.text = "TOTAL MONEY: " + score.TotalMoney;
-        successfulOrdersText.text = "SUCCESSFUL ORDERS: " + score.CorrectOrders;
+        finalScoreText.text = score.CurrentScore.ToString();
+        finalMoneyText.text = score.TotalMoney.ToString();
+        successfulOrdersText.text = score.CorrectOrders.ToString();
 
         foreach (GameObject gameplayObject in gameplayObjects)
             gameplayObject.SetActive(false);
