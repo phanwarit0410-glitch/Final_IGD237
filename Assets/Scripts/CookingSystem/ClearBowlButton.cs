@@ -7,9 +7,12 @@ public class ClearBowlButton : MonoBehaviour, IPointerClickHandler
     [SerializeField] private Bowl bowl;
     [SerializeField] private PlayerHand hand;
 
-    public void OnPointerClick(PointerEventData eventData)
+    public void OnPointerClick(PointerEventData eventData) => Clear();
+
+    public void Clear()
     {
-        if (!hand.IsEmpty) hand.ClearHeld();
-        else bowl.Clear();
+        if (Time.timeScale <= 0f) return;
+        hand.ClearHeld();
+        bowl.Clear();
     }
 }

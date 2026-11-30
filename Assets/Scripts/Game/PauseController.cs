@@ -13,23 +13,27 @@ public class PauseController : MonoBehaviour
 
     public void Pause()
     {
+        if (Time.timeScale <= 0f) return;
+
         pausePanel.SetActive(true);
         Time.timeScale = 0f;
     }
 
     public void Resume()
     {
+        if (!pausePanel.activeSelf) return;
+
         Time.timeScale = 1f;
         pausePanel.SetActive(false);
     }
 
     public void Restart()
     {
-        GameManager.Instance.RestartGame();
+        GameManager.LoadScene("Gameplay");
     }
 
     public void MainMenu()
     {
-        GameManager.Instance.ReturnToMainMenu();
+        GameManager.LoadScene("MainMenu");
     }
 }

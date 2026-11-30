@@ -8,9 +8,10 @@ using UnityEngine.EventSystems;
 public class ServeTarget : MonoBehaviour, IPointerClickHandler
 {
     [SerializeField] private ServingSystem servingSystem;
+    [SerializeField] private MonoBehaviour orderReceiver;
     private IOrderReceiver receiver;
 
-    private void Awake() => receiver = GetComponent<IOrderReceiver>();
+    private void Awake() => receiver = orderReceiver as IOrderReceiver ?? GetComponent<IOrderReceiver>();
 
     public void OnPointerClick(PointerEventData eventData) => servingSystem.TryServe(receiver);
 }
