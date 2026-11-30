@@ -9,6 +9,7 @@ public class PauseController : MonoBehaviour
     {
         Time.timeScale = 1f;
         pausePanel.SetActive(false);
+        PauseMenuPresentation.Decorate(pausePanel);
     }
 
     public void Pause()
