@@ -7,8 +7,10 @@ public class PauseController : MonoBehaviour
 
     private void Start()
     {
+        BreakfastAudio.EnsureRunning();
         Time.timeScale = 1f;
         pausePanel.SetActive(false);
+        PauseMenuPresentation.Decorate(pausePanel);
     }
 
     public void Pause()

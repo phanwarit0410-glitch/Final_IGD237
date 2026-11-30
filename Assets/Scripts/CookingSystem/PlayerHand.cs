@@ -8,6 +8,8 @@ public class PlayerHand : MonoBehaviour
 
     [SerializeField] private Sprite plateIcon;
 
+    public Sprite PlateIcon => plateIcon;
+
     public IngredientData HeldIngredient { get; private set; }
     public Bowl HeldBowl { get; private set; }
     public bool IsEmpty => HeldIngredient == null && HeldBowl == null;

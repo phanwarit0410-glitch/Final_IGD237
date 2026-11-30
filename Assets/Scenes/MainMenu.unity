@@ -572,6 +572,7 @@ GameObject:
   - component: {fileID: 952787033}
   - component: {fileID: 952787032}
   - component: {fileID: 952787031}
+  - component: {fileID: 1901400100}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -715,3 +716,17 @@ SceneRoots:
   - {fileID: 1838385376}
   - {fileID: 952787034}
   - {fileID: 289840370}
+--- !u!114 &1901400100
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 952787030}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 672a7d5be3490cfa6b8c03ad6e823744, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::MainMenuPresentation
+  artwork: {fileID: 2800000, guid: e9172e9649de826cf51d9447727b0348, type: 3}
+  startButton: {fileID: 27872200}
