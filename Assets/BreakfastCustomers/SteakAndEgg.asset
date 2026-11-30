@@ -15,6 +15,7 @@ MonoBehaviour:
   id: SteakAndEgg
   displayName: Steak & Egg
   icon: {fileID: 8984754096541894249, guid: 21a4bbe394e867e46aa26244181e4df0, type: 3}
+  platedIcon: {fileID: 42150541002, guid: 2428347c7b83039a29c7b9e2db6928e7, type: 3}
   ingredients:
   - ingredient: {fileID: 11400000, guid: 7ef883983d9f38e45bddbc9e1d5a2a01, type: 2}
     amount: 1

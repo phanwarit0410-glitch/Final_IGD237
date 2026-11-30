@@ -152,7 +152,8 @@ public class BreakfastShopUI : MonoBehaviour
         bool carrying = hand.HeldBowl == prepBowl && heldFood.enabled;
         Vector2 center = carrying ? heldFood.rectTransform.anchoredPosition : new Vector2(848f, -718f);
         float scale = carrying ? 0.5f : 1f;
-        int count = Mathf.Min(prepBowl.Contents.Count, plateIcons.Length);
+        bool showsPlatedArt = carrying && prepBowl.CompletedRecipe != null && prepBowl.CompletedRecipe.platedIcon != null;
+        int count = showsPlatedArt ? 0 : Mathf.Min(prepBowl.Contents.Count, plateIcons.Length);
         int index = 0;
 
         foreach (var item in prepBowl.Contents)
@@ -189,15 +190,18 @@ public class BreakfastShopUI : MonoBehaviour
     {
         Sprite sprite = hand.HeldIngredient != null ? hand.HeldIngredient.icon : null;
         bool carrying = hand.HeldBowl != null;
+        RecipeData recipe = carrying ? hand.HeldBowl.CompletedRecipe : null;
+        Sprite plated = recipe != null ? recipe.platedIcon : null;
         if (carrying)
-            sprite = hand.PlateIcon;
+            sprite = plated != null ? plated : hand.PlateIcon;
 
         Pointer pointer = Pointer.current;
         heldFood.enabled = sprite != null && pointer != null;
         if (!heldFood.enabled) return;
 
         heldFood.sprite = sprite;
-        heldFood.rectTransform.sizeDelta = Vector2.one * (carrying ? 220f : 142f);
+        float size = plated != null ? 305f : carrying ? 220f : 142f;
+        heldFood.rectTransform.sizeDelta = Vector2.one * size;
         Vector2 pointerPosition = pointer.position.ReadValue();
         if (RectTransformUtility.ScreenPointToLocalPointInRectangle(stage, pointerPosition, null, out Vector2 local))
             heldFood.rectTransform.anchoredPosition = local + new Vector2(ArtSize.x * 0.5f + 34f, -ArtSize.y * 0.5f + 28f);
