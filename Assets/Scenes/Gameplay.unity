@@ -4876,6 +4876,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ClearBowlButton
   bowl: {fileID: 1024665407}
   hand: {fileID: 135431424}
+  clearPenalty: 10
 --- !u!212 &1901400004
 SpriteRenderer:
   serializedVersion: 3

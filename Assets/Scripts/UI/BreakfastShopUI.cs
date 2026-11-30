@@ -17,6 +17,7 @@ public class BreakfastShopUI : MonoBehaviour
     [SerializeField] private Button pause;
     [SerializeField] private MonoBehaviour[] foodTargets;
 
+    private const int UndoPenalty = 5;
     private static readonly Vector2 ArtSize = new(1672f, 941f);
     private static readonly Color Ink = new(0.22f, 0.08f, 0.035f);
     private RectTransform stage;
@@ -209,11 +210,13 @@ public class BreakfastShopUI : MonoBehaviour
         undo = background.gameObject.AddComponent<Button>();
         undo.targetGraphic = background;
         undo.interactable = false;
-        Label("Undo label", x, y, 310, 50, 29).text = "UNDO LAST INGREDIENT";
+        Label("Undo label", x, y, 310, 50, 29).text = $"UNDO (-{UndoPenalty})";
         undo.onClick.AddListener(() =>
         {
-            if (CanUndo() && prepBowl.TryUndoLastIngredient())
-                lastUndoOrder = orders.OrderVersion;
+            if (!CanUndo() || !prepBowl.TryUndoLastIngredient()) return;
+
+            lastUndoOrder = orders.OrderVersion;
+            ScoreManager.Instance?.DeductPoints(UndoPenalty);
         });
     }
 

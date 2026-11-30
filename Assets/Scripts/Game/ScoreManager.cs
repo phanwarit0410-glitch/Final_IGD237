@@ -47,6 +47,14 @@ public class ScoreManager : MonoBehaviour
         Debug.Log("Wrong Order! Score: " + CurrentScore);
     }
 
+    public void DeductPoints(int points)
+    {
+        if (points <= 0 || CurrentScore == 0) return;
+
+        CurrentScore = Mathf.Max(0, CurrentScore - points);
+        OnScoreChanged?.Invoke();
+    }
+
     public void ResetScore()
     {
         CurrentScore = 0;
