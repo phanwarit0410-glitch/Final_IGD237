@@ -7,6 +7,8 @@ public class GameResultUI : MonoBehaviour
     [Header("Result Panel")]
     [SerializeField] private GameObject resultPanel;
 
+    [SerializeField] private GameObject[] gameplayObjects = System.Array.Empty<GameObject>();
+
     [Header("Result Text")]
     [SerializeField] private TMP_Text finalScoreText;
     [SerializeField] private TMP_Text finalMoneyText;
@@ -33,6 +35,9 @@ public class GameResultUI : MonoBehaviour
         finalScoreText.text = "FINAL SCORE: " + score.CurrentScore;
         finalMoneyText.text = "TOTAL MONEY: " + score.TotalMoney;
         successfulOrdersText.text = "SUCCESSFUL ORDERS: " + score.CorrectOrders;
+
+        foreach (GameObject gameplayObject in gameplayObjects)
+            gameplayObject.SetActive(false);
 
         resultPanel.SetActive(true);
         Time.timeScale = 0f;

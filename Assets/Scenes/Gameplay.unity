@@ -779,6 +779,20 @@ MonoBehaviour:
   finalScoreText: {fileID: 1815926199}
   finalMoneyText: {fileID: 699165752}
   successfulOrdersText: {fileID: 801840438}
+  gameplayObjects:
+  - {fileID: 207714792}
+  - {fileID: 167265985}
+  - {fileID: 576874304}
+  - {fileID: 490338460}
+  - {fileID: 239283112}
+  - {fileID: 663376082}
+  - {fileID: 135431422}
+  - {fileID: 1024665406}
+  - {fileID: 1159314745}
+  - {fileID: 866090417}
+  - {fileID: 560400700}
+  - {fileID: 1289220022}
+  - {fileID: 1261760368}
 --- !u!1 &490338460
 GameObject:
   m_ObjectHideFlags: 0
