@@ -1,6 +1,7 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 public sealed class PauseMenuPresentation : MonoBehaviour
 {
@@ -8,9 +9,15 @@ public sealed class PauseMenuPresentation : MonoBehaviour
     private static readonly Color Sage = new(0.30f, 0.37f, 0.18f);
     private static readonly Color Cream = new(1f, 0.94f, 0.80f);
     private static readonly Color Honey = new(1f, 0.76f, 0.28f);
-    private static readonly Vector2 CardSize = new(480f, 355f);
+    private static readonly Vector2 CardSize = new(480f, 406f);
 
     private RectTransform layout;
+    private RectTransform options;
+    private RectTransform settings;
+    private TMP_Text title;
+    private Button openSettings;
+    private Slider musicSlider;
+    private TMP_FontAsset font;
 
     public static void Decorate(GameObject pausePanel)
     {
@@ -24,7 +31,7 @@ public sealed class PauseMenuPresentation : MonoBehaviour
         Button resume = parent.Find("Button_Resume").GetComponent<Button>();
         Button restart = parent.Find("Button_Restart").GetComponent<Button>();
         Button mainMenu = parent.Find("Button_MainMenu").GetComponent<Button>();
-        TMP_FontAsset font = resume.GetComponentInChildren<TMP_Text>(true).font;
+        font = resume.GetComponentInChildren<TMP_Text>(true).font;
         var scrim = GetComponent<Image>();
         if (scrim != null)
         {
@@ -38,8 +45,8 @@ public sealed class PauseMenuPresentation : MonoBehaviour
         Fill("Brown edge", Vector2.zero, CardSize, Ink);
         Fill("Golden border", Vector2.zero, CardSize - new Vector2(8, 8), new Color(0.84f, 0.68f, 0.42f));
         Fill("Paper", Vector2.zero, CardSize - new Vector2(18, 18), Cream);
-        Fill("Title ribbon", new Vector2(0, 113), new Vector2(396, 57), Sage);
-        var title = Element("Pause title", layout, new Vector2(0, 113), new Vector2(370, 52))
+        Fill("Title ribbon", new Vector2(0, 137), new Vector2(396, 57), Sage);
+        title = Element("Pause title", layout, new Vector2(0, 137), new Vector2(370, 52))
             .gameObject.AddComponent<TextMeshProUGUI>();
         title.font = font;
         title.text = "PAUSED";
@@ -50,11 +57,23 @@ public sealed class PauseMenuPresentation : MonoBehaviour
         title.raycastTarget = false;
 
         for (int i = 0; i < 17; i++)
-            Fill("Dotted divider", new Vector2((i - 8) * 22, 73), new Vector2(11, 2), Sage);
+            Fill("Dotted divider", new Vector2((i - 8) * 22, 96), new Vector2(11, 2), Sage);
 
-        StyleButton(resume, "RESUME", 29, Honey);
-        StyleButton(restart, "RESTART", -35, new Color(1f, 0.975f, 0.91f));
-        StyleButton(mainMenu, "MAIN MENU", -99, new Color(1f, 0.975f, 0.91f));
+        options = Element("Pause actions", layout, Vector2.zero, CardSize);
+        settings = Element("Audio settings", layout, Vector2.zero, CardSize);
+        var secondary = new Color(1f, 0.975f, 0.91f);
+        StyleButton(resume, options, "RESUME", 55, Honey);
+        openSettings = CreateButton("Button_AudioSettings", options, "AUDIO SETTINGS", -8, secondary);
+        openSettings.onClick.AddListener(OpenAudio);
+        StyleButton(restart, options, "RESTART", -71, secondary);
+        StyleButton(mainMenu, options, "MAIN MENU", -134, secondary);
+
+        var audio = BreakfastAudio.Instance;
+        musicSlider = CreateVolume("Music", 61, audio.MusicVolume, audio.SetMusicVolume);
+        CreateVolume("Sound effects", -28, audio.EffectsVolume, audio.SetEffectsVolume);
+        Button back = CreateButton("Button_AudioBack", settings, "BACK TO PAUSE", -134, Honey);
+        back.onClick.AddListener(CloseAudio);
+        settings.gameObject.SetActive(false);
         Fit();
     }
 
@@ -71,10 +90,10 @@ public sealed class PauseMenuPresentation : MonoBehaviour
         layout.localScale = Vector3.one * Mathf.Max(0f, scale);
     }
 
-    private void StyleButton(Button button, string caption, float y, Color color)
+    private void StyleButton(Button button, RectTransform parent, string caption, float y, Color color)
     {
         var rect = (RectTransform)button.transform;
-        rect.SetParent(layout, false);
+        rect.SetParent(parent, false);
         rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
         rect.anchoredPosition = new Vector2(0, y);
         rect.sizeDelta = new Vector2(316, 50);
@@ -98,6 +117,85 @@ public sealed class PauseMenuPresentation : MonoBehaviour
         label.fontStyle = FontStyles.Bold;
         label.alignment = TextAlignmentOptions.Center;
         label.raycastTarget = false;
+    }
+
+    private void OpenAudio()
+    {
+        options.gameObject.SetActive(false);
+        settings.gameObject.SetActive(true);
+        title.text = "AUDIO";
+        EventSystem.current?.SetSelectedGameObject(musicSlider.gameObject);
+    }
+
+    private void CloseAudio()
+    {
+        BreakfastAudio.Instance.SaveVolumes();
+        settings.gameObject.SetActive(false);
+        options.gameObject.SetActive(true);
+        title.text = "PAUSED";
+        EventSystem.current?.SetSelectedGameObject(openSettings.gameObject);
+    }
+
+    private Button CreateButton(string name, RectTransform parent, string caption, float y, Color color)
+    {
+        RectTransform rect = Element(name, parent, Vector2.zero, new Vector2(316, 50));
+        var image = rect.gameObject.AddComponent<Image>();
+        var button = rect.gameObject.AddComponent<Button>();
+        button.targetGraphic = image;
+        CreateLabel("Caption", rect, Vector2.zero, new Vector2(306, 46), 25);
+        StyleButton(button, parent, caption, y, color);
+        return button;
+    }
+
+    private Slider CreateVolume(string name, float y, float value, UnityEngine.Events.UnityAction<float> updateVolume)
+    {
+        TMP_Text label = CreateLabel(name + " label", settings, new Vector2(-83, y + 9), new Vector2(210, 29), 23);
+        label.text = name;
+        label.alignment = TextAlignmentOptions.Left;
+        TMP_Text percent = CreateLabel(name + " percentage", settings, new Vector2(148, y + 9),
+            new Vector2(86, 29), 20);
+        percent.alignment = TextAlignmentOptions.Right;
+        percent.text = $"{Mathf.RoundToInt(value * 100)}%";
+
+        RectTransform rect = Element(name + " Volume", settings, new Vector2(0, y - 22), new Vector2(376, 37));
+        var hitArea = rect.gameObject.AddComponent<Image>();
+        hitArea.color = Color.clear;
+        var slider = rect.gameObject.AddComponent<Slider>();
+        var track = Element("Track", rect, Vector2.zero, new Vector2(376, 12));
+        track.gameObject.AddComponent<Image>().color = new Color(0.70f, 0.58f, 0.43f);
+        var progress = Element("Progress", track, Vector2.zero, Vector2.zero);
+        progress.sizeDelta = Vector2.zero;
+        progress.gameObject.AddComponent<Image>().color = Sage;
+
+        var handleArea = Element("Thumb boundary", rect, Vector2.zero, new Vector2(350, 28));
+        var handle = Element("Thumb", handleArea, Vector2.zero, new Vector2(26, 28));
+        Image thumb = handle.gameObject.AddComponent<Image>();
+        thumb.color = Honey;
+        var edge = handle.gameObject.AddComponent<Outline>();
+        edge.effectColor = Ink;
+        edge.effectDistance = new Vector2(2, 2);
+        slider.fillRect = progress;
+        slider.handleRect = handle;
+        slider.targetGraphic = thumb;
+        slider.SetValueWithoutNotify(value);
+        slider.onValueChanged.AddListener(amount =>
+        {
+            updateVolume(amount);
+            percent.text = $"{Mathf.RoundToInt(amount * 100)}%";
+        });
+        return slider;
+    }
+
+    private TMP_Text CreateLabel(string name, RectTransform parent, Vector2 position, Vector2 size, float fontSize)
+    {
+        var label = Element(name, parent, position, size).gameObject.AddComponent<TextMeshProUGUI>();
+        label.font = font;
+        label.fontSize = fontSize;
+        label.fontStyle = FontStyles.Bold;
+        label.color = Ink;
+        label.alignment = TextAlignmentOptions.Center;
+        label.raycastTarget = false;
+        return label;
     }
 
     private void Fill(string objectName, Vector2 position, Vector2 size, Color color)

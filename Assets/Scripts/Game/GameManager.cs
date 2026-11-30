@@ -8,6 +8,7 @@ public class GameManager : MonoBehaviour
 
     private void Awake()
     {
+        BreakfastAudio.EnsureRunning();
         if (Instance == null)
         {
             Instance = this;

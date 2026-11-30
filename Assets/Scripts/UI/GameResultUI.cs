@@ -42,6 +42,7 @@ public class GameResultUI : MonoBehaviour
             awarded = true;
             BreakfastProgress.Current.EarnRound(score.TotalMoney, score.CurrentScore);
             BreakfastProgress.Current.Save();
+            BreakfastAudio.Instance?.PlayRoundResult();
         }
         shop.RefreshWallet();
 
