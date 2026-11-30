@@ -82,6 +82,7 @@ public class BreakfastShopUI : MonoBehaviour
         Hotspot("Clear plate", 848, 886, 340, 64).onClick.AddListener(clearPlate.onClick.Invoke);
         Hotspot("Pause", 1567, 36, 180, 55).onClick.AddListener(pause.onClick.Invoke);
         AddTrashButton();
+        heldFood = Icon("Held ingredient or dish", 0, 0, 142, 142);
         prepBowl = (Bowl)foodTargets[4];
         for (int i = 0; i < plateIcons.Length; i++)
         {
@@ -90,7 +91,6 @@ public class BreakfastShopUI : MonoBehaviour
             plateAmounts[i].enabled = false;
         }
 
-        heldFood = Icon("Held ingredient or dish", 0, 0, 142, 142);
         orders.SetCustomerStage(stage);
         FitStage();
         UpdateOrder();
@@ -114,8 +114,8 @@ public class BreakfastShopUI : MonoBehaviour
         }
         timer.SetText("{0}s", orders.SecondsRemaining);
         UpdateOrder();
-        UpdatePlate();
         UpdateHeldFood();
+        UpdatePlate();
         trash.interactable = hand.HeldIngredient != null && Time.timeScale > 0f;
     }
 
@@ -149,30 +149,33 @@ public class BreakfastShopUI : MonoBehaviour
 
     private void UpdatePlate()
     {
-        bool plateOnCounter = hand.HeldBowl != prepBowl;
-        int count = plateOnCounter ? prepBowl.Contents.Count : 0;
+        bool carrying = hand.HeldBowl == prepBowl && heldFood.enabled;
+        Vector2 center = carrying ? heldFood.rectTransform.anchoredPosition : new Vector2(848f, -718f);
+        float scale = carrying ? 0.5f : 1f;
+        int count = Mathf.Min(prepBowl.Contents.Count, plateIcons.Length);
         int index = 0;
-        if (plateOnCounter)
+
+        foreach (var item in prepBowl.Contents)
         {
-            foreach (var item in prepBowl.Contents)
-            {
-                if (index == plateIcons.Length) break;
+            if (index == count) break;
 
-                float x = 848f + (index - (count - 1) * 0.5f) * 89f;
-                float y = index % 2 == 0 ? -708f : -728f;
-                Image icon = plateIcons[index];
-                icon.rectTransform.anchoredPosition = new Vector2(x, y);
-                icon.sprite = item.Key.icon;
-                icon.enabled = true;
+            float x = (index - (count - 1) * 0.5f) * 89f;
+            float y = index % 2 == 0 ? 10f : -10f;
+            Vector2 position = center + new Vector2(x, y) * scale;
+            Image icon = plateIcons[index];
+            icon.rectTransform.anchoredPosition = position;
+            icon.rectTransform.sizeDelta = Vector2.one * (90f * scale);
+            icon.sprite = item.Key.icon;
+            icon.enabled = true;
 
-                TMP_Text amount = plateAmounts[index];
-                amount.rectTransform.anchoredPosition = new Vector2(x + 28f, y - 33f);
-                amount.enabled = item.Value > 1;
-                if (amount.enabled)
-                    amount.SetText("×{0}", item.Value);
+            TMP_Text amount = plateAmounts[index];
+            amount.rectTransform.anchoredPosition = position + new Vector2(28f, -33f) * scale;
+            amount.rectTransform.localScale = Vector3.one * scale;
+            amount.enabled = item.Value > 1;
+            if (amount.enabled)
+                amount.SetText("×{0}", item.Value);
 
-                index++;
-            }
+            index++;
         }
 
         for (; index < plateIcons.Length; index++)
@@ -185,14 +188,16 @@ public class BreakfastShopUI : MonoBehaviour
     private void UpdateHeldFood()
     {
         Sprite sprite = hand.HeldIngredient != null ? hand.HeldIngredient.icon : null;
-        if (hand.HeldBowl != null)
-            sprite = hand.HeldBowl.CompletedRecipe != null ? hand.HeldBowl.CompletedRecipe.icon : hand.PlateIcon;
+        bool carrying = hand.HeldBowl != null;
+        if (carrying)
+            sprite = hand.PlateIcon;
 
         Pointer pointer = Pointer.current;
         heldFood.enabled = sprite != null && pointer != null;
         if (!heldFood.enabled) return;
 
         heldFood.sprite = sprite;
+        heldFood.rectTransform.sizeDelta = Vector2.one * (carrying ? 220f : 142f);
         Vector2 pointerPosition = pointer.position.ReadValue();
         if (RectTransformUtility.ScreenPointToLocalPointInRectangle(stage, pointerPosition, null, out Vector2 local))
             heldFood.rectTransform.anchoredPosition = local + new Vector2(ArtSize.x * 0.5f + 34f, -ArtSize.y * 0.5f + 28f);
